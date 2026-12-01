@@ -10,23 +10,27 @@ TAB_ID = "web-0123456789abcdef0123456789abcdef"
 
 def test_visitors_are_sent_to_sign_in(client):
     assert client.get("/").status_code == 200
-    # the frontend's sign-in page, which comes back to the chatbot afterwards
-    assert client.get("/chat/")["Location"] == "/signin?next=/chat/"
     assert client.get("/admin/")["Location"].startswith("/admin/login/")
-    asked = client.post("/chat/ask", json.dumps({"prompt": "hi"}), content_type="application/json",
+    # the Vue chat page sends them to its sign-in page when the chatbot's endpoints say no
+    asked = client.post("/api/chat/ask", json.dumps({"prompt": "hi"}), content_type="application/json",
                         headers={"X-Session-Id": TAB_ID})
     assert asked.status_code == 401
+    assert client.post("/api/chat/recent", headers={"X-Session-Id": TAB_ID}).status_code == 401
 
 
-def test_viewers_get_the_chatbot_but_not_the_admin(client, viewer):
-    assert client.get("/chat/").status_code == 200
+def test_viewers_get_the_chatbot_but_not_the_admin(client, viewer, monkeypatch):
+    monkeypatch.setattr(chatbot, "events", FakeChatbot().events)
+    recent = client.post("/api/chat/recent", headers={"X-Session-Id": TAB_ID})
+    assert recent.status_code == 200
+    # the page shows which chatbot it talks to, since its own header is now the Vue app's
+    assert set(recent.json()) == {"meetings", "errors", "agent"}
     assert client.get("/admin/")["Location"].startswith("/admin/login/")
 
 
 def test_signing_in_with_a_password(client, groups):
     User.objects.create_user("pat", password=PASSWORD)
     signed_in = client.post("/accounts/login/", {"username": "pat", "password": PASSWORD})
-    assert signed_in["Location"] == "/chat/"
+    assert signed_in["Location"] == "/chat"
     refused = client.post("/accounts/login/", {"username": "pat", "password": "wrong"})
     assert refused.status_code == 200 and b"didn't match" in refused.content
 
@@ -51,7 +55,7 @@ class FakeChatbot:
 def test_a_question_goes_to_the_chatbot_in_the_users_own_session(client, viewer, monkeypatch):
     fake = FakeChatbot()
     monkeypatch.setattr(chatbot, "events", fake.events)
-    response = client.post("/chat/ask", json.dumps({"prompt": "When did they meet?"}),
+    response = client.post("/api/chat/ask", json.dumps({"prompt": "When did they meet?"}),
                            content_type="application/json", headers={"X-Session-Id": TAB_ID})
     answer = json.loads(b"".join(response.streaming_content))
     assert answer == {"items": [{"kind": "reply", "text": "The council met on 2026-03-04."}], "errors": []}
@@ -59,8 +63,8 @@ def test_a_question_goes_to_the_chatbot_in_the_users_own_session(client, viewer,
 
 
 def test_a_question_needs_a_tab_id_and_a_prompt(client, viewer):
-    assert client.post("/chat/ask", "{}", content_type="application/json").status_code == 400
-    empty = client.post("/chat/ask", json.dumps({"prompt": " "}), content_type="application/json",
+    assert client.post("/api/chat/ask", "{}", content_type="application/json").status_code == 400
+    empty = client.post("/api/chat/ask", json.dumps({"prompt": " "}), content_type="application/json",
                         headers={"X-Session-Id": TAB_ID})
     assert empty.status_code == 400
 

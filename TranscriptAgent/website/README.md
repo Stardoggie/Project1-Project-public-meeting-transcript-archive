@@ -5,7 +5,7 @@ The archive's website, a Django project with three parts:
 | Who | Where | What they can do |
 | --- | --- | --- |
 | Clerks (staff accounts) | `/admin/` | Add, edit and delete governing bodies and meetings; upload a meeting's recording and start or check its transcription; make viewer accounts |
-| Viewers (accounts clerks make) | `/chat/` | Ask the read-only chatbot (`app/chatbot`) about the archive |
+| Viewers (accounts clerks make) | `/chat` (the Vue frontend, `TranscriptAgent/frontend`) | Ask the read-only chatbot (`app/chatbot`) about the archive. The page talks to Django's `/api/chat/ask` and `/api/chat/recent` |
 | Anyone, no sign-in | `/api/v1/` | Read the archive as JSON. No agent is involved, so it costs no Bedrock tokens |
 
 There's no public sign-up: clerks make viewer accounts in the admin, under Users. A clerk can only make and change
@@ -59,7 +59,7 @@ DJANGO_DEBUG=1 uv run python manage.py createsuperuser
 DJANGO_DEBUG=1 uv run python manage.py runserver
 ```
 Then open http://127.0.0.1:8000. For the chatbot page, also start the chatbot in `TranscriptAgent/` with
-`agentcore dev --agent chatbot --port 8090`. `DJANGO_DEBUG=1` is for local work only: it uses a throwaway secret key,
+`agentcore dev --runtime chatbot --port 8090`. `DJANGO_DEBUG=1` is for local work only: it uses a throwaway secret key,
 so sign-ins last until the server restarts.
 
 After changing the archive's code, run `uv sync --reinstall-package public-meeting-transcript-archive` here, since the

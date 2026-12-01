@@ -1,4 +1,4 @@
-"""The site's pages: the home page, signing in, the clerks' admin, the chatbot and the public API."""
+"""The site's pages: the home page, signing in, the clerks' admin, the chatbot's endpoints and the public API."""
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
@@ -16,6 +16,7 @@ urlpatterns = [
     path("api/session/login", session.sign_in, name="session_login"),
     path("api/session/logout", session.sign_out, name="session_logout"),
     path("admin/", admin.site.urls),
-    path("chat/", include("chat.urls")),
+    # The Vue chat page (/chat) asks the chatbot through these
+    path("api/chat/", include("chat.urls")),
     path("api/v1/", include("public_api.urls"))
 ]

@@ -17,7 +17,7 @@ function remember(who) {
 }
 
 // Django's CSRF token, from the csrftoken cookie that GET /api/session sets
-function csrfToken() {
+export function csrfToken() {
   const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/)
   return match ? decodeURIComponent(match[1]) : ''
 }
@@ -35,8 +35,7 @@ async function postJson(path, body = {}) {
   return data
 }
 
-// Asks Django who's signed in. Also gets the CSRF cookie, so call it before signing in or out.
-export async function loadSession() {
+async function askDjango() {
   try {
     const response = await fetch('/api/session')
     if (response.ok) {
@@ -47,6 +46,21 @@ export async function loadSession() {
     // Django isn't running: show the page as if nobody is signed in
   }
   session.loaded = true
+}
+
+// Asks Django who's signed in. Also gets the CSRF cookie, so call it before signing in or out.
+// The app and the router's sign-in check both call it as the app starts; they share the one request.
+let asking = null
+export function loadSession() {
+  asking ??= askDjango().finally(() => {
+    asking = null
+  })
+  return asking
+}
+
+// The chatbot's endpoints said nobody is signed in (signed out in another tab, or the session ran out)
+export function forgetSignIn() {
+  remember({ authenticated: false, username: null, is_staff: false })
 }
 
 export async function signIn(username, password) {

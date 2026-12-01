@@ -119,10 +119,10 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"}
 ]
-# The Vue frontend's sign-in page: the chatbot page sends anyone not signed in here, with ?next=/chat/.
+# The Vue frontend's sign-in page; its chatbot page (/chat) sends anyone not signed in there too, with ?next=/chat.
 # The Django sign-in page (/accounts/login/) still works, for when the site is used without the frontend.
 LOGIN_URL = "/signin"
-LOGIN_REDIRECT_URL = "/chat/"
+LOGIN_REDIRECT_URL = "/chat"
 LOGOUT_REDIRECT_URL = "/"
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
@@ -131,7 +131,7 @@ USE_TZ = True
 STATIC_URL = "/static/"
 # The deploy collects the admin's CSS and scripts straight into the Lambda's bundle
 STATIC_ROOT = Path(os.environ.get("DJANGO_STATIC_ROOT", BASE_DIR / "staticfiles"))
-# The chatbot: the deployed runtime when CHATBOT_RUNTIME_ARN is set, otherwise `agentcore dev --agent chatbot --port 8090`
+# The chatbot: the deployed runtime when CHATBOT_RUNTIME_ARN is set, otherwise `agentcore dev --runtime chatbot --port 8090`
 CHATBOT_RUNTIME_ARN = os.environ.get("CHATBOT_RUNTIME_ARN", "")
 CHATBOT_URL = os.environ.get("CHATBOT_URL", "http://127.0.0.1:8090/invocations")
 LOGGING = {

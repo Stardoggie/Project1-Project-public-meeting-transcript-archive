@@ -101,7 +101,7 @@ function bundleWebsite(websiteDir: string, archiveDir: string, outputDir: string
 /**
  * The website: Django (TranscriptAgent/website) in one Lambda, behind CloudFront.
  * - Clerks sign in to /admin/ to manage the archive, upload recordings and run transcriptions.
- * - Viewers (accounts the clerks make) sign in to /chat/ to ask the read-only chatbot.
+ * - Viewers (accounts the clerks make) ask the read-only chatbot through /api/chat/ (the Vue frontend's /chat page).
  * - Anyone can read the archive through /api/v1/, which never calls an agent.
  *
  * The Lambda's function URL is public, because a URL behind origin access control needs every POST body signed by

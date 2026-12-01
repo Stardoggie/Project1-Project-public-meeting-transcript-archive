@@ -3,6 +3,7 @@ import json
 from django.contrib.auth.models import User
 from django.test import Client
 from tests.conftest import PASSWORD
+TAB_ID = "web-0123456789abcdef0123456789abcdef"
 
 
 def _post(client, path, body=None, **kwargs):
@@ -20,13 +21,13 @@ def test_signing_in_and_out(client, groups):
     User.objects.create_user("pat", password=PASSWORD)
     signed_in = _post(client, "/api/session/login", {"username": "pat", "password": PASSWORD})
     assert signed_in.json() == {"authenticated": True, "username": "pat", "is_staff": False}
-    # the same session cookie the chatbot page checks
-    assert client.get("/chat/").status_code == 200
+    # the same session cookie the chatbot's endpoints check
+    assert _post(client, "/api/chat/ask", headers={"X-Session-Id": TAB_ID}).status_code == 400
     assert client.get("/api/session").json()["username"] == "pat"
 
     signed_out = _post(client, "/api/session/logout")
     assert signed_out.json()["authenticated"] is False
-    assert client.get("/chat/").status_code == 302
+    assert _post(client, "/api/chat/ask", headers={"X-Session-Id": TAB_ID}).status_code == 401
 
 
 def test_clerks_are_marked_as_staff(client, clerk):

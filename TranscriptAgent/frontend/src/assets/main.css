@@ -1,4 +1,4 @@
-/* The chatbot page's theme (website/chat/templates/chat/index.html), so the Vue and Django pages feel like one site */
+/* The site's theme, the same as Django's pages (website/templates/base.html), so they feel like one site */
 :root {
   --bg: #f5f3ee;
   --panel: #ffffff;
@@ -13,6 +13,14 @@
   --accent-hover: #174a6d;
   --accent-text: #ffffff;
   --accent-soft: #e6eef5;
+  --user: #1f5f8b;
+  --user-text: #ffffff;
+  --ok: #1e7a4c;
+  --ok-bg: #e5f4ec;
+  --wait: #8a5a00;
+  --wait-bg: #fbf0d9;
+  --idle: #5f6878;
+  --idle-bg: #eceae4;
   --error: #b42318;
   --error-bg: #fef3f2;
   --shadow: 0 1px 2px rgba(28, 34, 48, 0.06), 0 4px 14px rgba(28, 34, 48, 0.06);
@@ -34,6 +42,14 @@
     --accent-hover: #8dbce2;
     --accent-text: #0b1420;
     --accent-soft: #1d2c3c;
+    --user: #2b4f6e;
+    --user-text: #eef4fa;
+    --ok: #6fd3a0;
+    --ok-bg: #173226;
+    --wait: #f0c56a;
+    --wait-bg: #352a12;
+    --idle: #a3acba;
+    --idle-bg: #262c37;
     --error: #fda29b;
     --error-bg: #3a1a17;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
@@ -61,8 +77,21 @@ a {
   color: var(--accent);
 }
 
+/* The masthead on top and the page under it, at least as tall as the screen */
+#app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The chat page fills exactly one screen, so its conversation scrolls inside it and the question box stays put */
+#app:has(> .chat-page) {
+  height: 100dvh;
+}
+
 /* Shared by every page: a centred column with a 16px gutter on phones */
 .page {
+  width: 100%;
   max-width: 1040px;
   margin: 0 auto;
   padding: 28px 16px 64px;
@@ -92,7 +121,7 @@ a {
   gap: 14px;
 }
 
-/* Small capitals with a rule running off to the right, like the chatbot page's "Recent meetings" */
+/* Small capitals with a rule running off to the right, like "Recent meetings" on the chatbot page */
 .section-title {
   font: 600 13px/1 system-ui, sans-serif;
   text-transform: uppercase;
@@ -153,8 +182,14 @@ button.primary:hover:not(:disabled) {
   border-color: var(--accent-hover);
 }
 
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 button:focus-visible,
 input:focus-visible,
+textarea:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

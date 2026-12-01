@@ -62,7 +62,7 @@ flask --app meeting_transcript.app db upgrade
 Start the admin agent in one terminal:
 ```
 cd TranscriptAgent
-agentcore dev --agent agent
+agentcore dev --runtime agent
 ```
 Then chat with it from another, using the terminal chat (see `TranscriptAgent/cli/README.md`):
 ```
@@ -79,7 +79,7 @@ starts a new conversation of its own).
 To try the website, start the chatbot as well (port 8090 keeps it out of the terminal chat's way):
 ```
 cd TranscriptAgent
-agentcore dev --agent chatbot --port 8090
+agentcore dev --runtime chatbot --port 8090
 ```
 then the website from another terminal (the first time, see `TranscriptAgent/website/README.md` for setting up its
 accounts):

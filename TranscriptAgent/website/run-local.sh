@@ -49,9 +49,9 @@ if port_in_use "$CHATBOT_PORT"; then
     echo "Port $CHATBOT_PORT is already in use, so using the chatbot that's already there"
 else
     echo "Starting the chatbot on port $CHATBOT_PORT (its output goes to chatbot.log)"
-    setsid bash -c "cd '$PROJECT_DIR' && exec agentcore dev --agent chatbot --port $CHATBOT_PORT" > "$CHATBOT_LOG" 2>&1 &
+    setsid bash -c "cd '$PROJECT_DIR' && exec agentcore dev --runtime chatbot --port $CHATBOT_PORT" > "$CHATBOT_LOG" 2>&1 &
     CHATBOT_GROUP=$!
     trap stop_chatbot EXIT
 fi
-echo "Website: http://127.0.0.1:$WEBSITE_PORT   (admin at /admin/, chatbot at /chat/, API at /api/v1/)"
+echo "Website: http://127.0.0.1:$WEBSITE_PORT   (admin at /admin/, chatbot endpoints at /api/chat/, API at /api/v1/)"
 uv run python manage.py runserver "127.0.0.1:$WEBSITE_PORT"

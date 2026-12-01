@@ -13,7 +13,7 @@ onMounted(loadSession)
   <header class="masthead">
     <div class="inner">
       <RouterLink to="/" class="brand">
-        <!-- The same columned-building seal as the chatbot page -->
+        <!-- The same columned-building seal as Django's pages -->
         <svg class="seal" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M5 15 L20 6 L35 15 Z" stroke-linejoin="round" />
           <path d="M9 18v12M16 18v12M24 18v12M31 18v12" stroke-linecap="round" />
@@ -22,9 +22,9 @@ onMounted(loadSession)
         <span class="name">Meeting Transcript Archive</span>
       </RouterLink>
       <nav>
-        <!-- Plain links, not RouterLinks: these are Django's pages, so the browser loads them in full.
-             The chatbot needs a sign-in, so Django sends anyone not signed in to the sign-in page first. -->
-        <a href="/chat/">Ask the archive</a>
+        <!-- The chatbot needs a sign-in, so the router sends anyone not signed in to the sign-in page first -->
+        <RouterLink to="/chat">Ask the archive</RouterLink>
+        <!-- A plain link, not a RouterLink: the admin is Django's, so the browser loads it in full -->
         <a v-if="session.isStaff" href="/admin/">Admin</a>
         <!-- Nothing until Django has answered, so the button doesn't flicker from "Sign in" to "Sign out" -->
         <template v-if="session.loaded">

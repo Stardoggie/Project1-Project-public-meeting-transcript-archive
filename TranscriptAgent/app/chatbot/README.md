@@ -71,7 +71,7 @@ uses it for its recent meetings.
 | `GUARDRAIL_VERSION` | Deployed: yes | A published version number of the guardrail, never `DRAFT` |
 
 ## Run and test locally
-`agentcore dev --agent chatbot --port 8090` in `TranscriptAgent/` runs it, and the website
+`agentcore dev --runtime chatbot --port 8090` in `TranscriptAgent/` runs it, and the website
 (`TranscriptAgent/website`, `DJANGO_DEBUG=1 uv run python manage.py runserver`) serves the page that talks to it, for
 signed-in viewers.
 
