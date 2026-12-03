@@ -79,7 +79,7 @@ if port_in_use "$CHATBOT_PORT"; then
     echo "Port $CHATBOT_PORT is already in use, so using the chatbot that's already there"
 else
     echo "Starting the chatbot on port $CHATBOT_PORT (its output goes to chatbot.log)"
-    setsid bash -c "cd '$PROJECT_DIR' && exec agentcore dev --agent chatbot --port $CHATBOT_PORT" > "$CHATBOT_LOG" 2>&1 &
+    setsid bash -c "cd '$PROJECT_DIR' && exec agentcore dev --runtime chatbot --port $CHATBOT_PORT" > "$CHATBOT_LOG" 2>&1 &
     CHATBOT_GROUP=$!
 fi
 echo "Starting the frontend on port $FRONTEND_PORT (its output goes to frontend.log)"
@@ -100,6 +100,7 @@ if ! port_in_use "$FRONTEND_PORT"; then
     tail -n 20 "$FRONTEND_LOG"
     exit 1
 fi
-echo "Open http://127.0.0.1:$FRONTEND_PORT   (chatbot at /chat/, admin at /admin/, API at /api/v1/)"
-echo "The website itself is on http://127.0.0.1:$WEBSITE_PORT; signing in only works through the frontend's address."
+echo "Open http://127.0.0.1:$FRONTEND_PORT   (chatbot at /chat, admin at /admin/, API at /api/v1/)"
+echo "The website itself is on http://127.0.0.1:$WEBSITE_PORT (chatbot endpoints at /api/chat/); the chat page and"
+echo "signing in only work through the frontend's address."
 uv run python manage.py runserver "127.0.0.1:$WEBSITE_PORT"

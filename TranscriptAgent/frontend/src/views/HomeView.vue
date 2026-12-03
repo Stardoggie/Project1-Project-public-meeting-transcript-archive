@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { RouterLink } from 'vue-router'
 import { getJson } from '@/api'
 
 const bodies = ref([])
@@ -23,8 +24,8 @@ onMounted(async () => {
       <h1>Find out what your local government said.</h1>
       <p class="quiet">
         The governing bodies in the archive. To find out what they said,
-        <!-- Django's page: if you're not signed in, Django sends you to sign in first -->
-        <a href="/chat/">ask the archive's assistant</a>.
+        <!-- If you're not signed in, the router sends you to sign in first -->
+        <RouterLink to="/chat">ask the archive's assistant</RouterLink>.
       </p>
     </section>
 

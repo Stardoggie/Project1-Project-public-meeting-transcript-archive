@@ -1,11 +1,10 @@
-"""The chatbot page, for signed-in viewers and clerks only. Visitors who aren't signed in get the read-only API."""
+"""The chatbot's JSON endpoints, for the Vue chat page (frontend/src/views/ChatView.vue). Signed-in viewers and
+clerks only: visitors who aren't signed in get the read-only API."""
 import functools
 import json
 import re
 import threading
-from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse, StreamingHttpResponse
-from django.shortcuts import render
 from . import chatbot
 MAX_PROMPT_CHARS = 20_000
 RECENT_MEETINGS = 3  # shown on the page when it opens
@@ -35,16 +34,12 @@ def _checked(request) -> tuple[str | None, JsonResponse | None]:
     return session_id, None
 
 
-@login_required
-def page(request):
-    return render(request, "chat/index.html", {"agent": chatbot.describe()})
-
-
 def recent(request):
+    """The latest meetings for the page's side panel, and which chatbot it talks to (shown when running locally)."""
     session_id, refused = _checked(request)
     if refused:
         return refused
-    return JsonResponse(chatbot.recent(session_id, RECENT_MEETINGS))
+    return JsonResponse({**chatbot.recent(session_id, RECENT_MEETINGS), "agent": chatbot.describe()})
 
 
 def _keep_alive_while(work):

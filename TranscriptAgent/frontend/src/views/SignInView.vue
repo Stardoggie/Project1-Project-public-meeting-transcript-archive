@@ -16,9 +16,9 @@ const next = computed(() => {
   const value = route.query.next
   return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : '/'
 })
-const forChatbot = computed(() => next.value.startsWith('/chat/'))
+const forChatbot = computed(() => /^\/chat(?:[/?#]|$)/.test(next.value))
 
-// Pages Vue doesn't have (the chatbot, the admin) are Django's, so the browser loads them in full
+// Pages Vue doesn't have (the admin) are Django's, so the browser loads them in full
 function goOn() {
   if (router.resolve(next.value).matched.length) {
     router.push(next.value)
@@ -115,10 +115,5 @@ form button {
   margin-top: 20px;
   min-height: 44px;
   padding: 0 18px;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: default;
 }
 </style>

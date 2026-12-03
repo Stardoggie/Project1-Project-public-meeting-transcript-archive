@@ -9,7 +9,8 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 // changeOrigin on and send Host: 127.0.0.1:8000, so every sign-in and chatbot question would be refused.
 // DJANGO_URL is set by website/run-local.sh when the website runs on another port.
 const DJANGO_URL = process.env.DJANGO_URL || 'http://127.0.0.1:8000'
-const toDjango = () => ({ target: DJANGO_URL, changeOrigin: false })
+// Long chatbot answers can take minutes, so the proxy waits up to five (Django's own limit) before giving up.
+const toDjango = () => ({ target: DJANGO_URL, changeOrigin: false, timeout: 300_000, proxyTimeout: 300_000 })
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -24,12 +25,12 @@ export default defineConfig({
   },
   server: {
     // Everything Django serves goes through here, so the browser sees one site and Django's sign-in cookie works on
-    // both. /static is the admin's CSS and scripts.
+    // both. /api includes the chatbot's endpoints (/api/chat/); the chat page itself, /chat, is Vue's.
+    // /static is the admin's CSS and scripts.
     proxy: {
       '/api': toDjango(),
       '/accounts': toDjango(),
       '/admin': toDjango(),
-      '/chat': toDjango(),
       '/static': toDjango(),
     },
   },

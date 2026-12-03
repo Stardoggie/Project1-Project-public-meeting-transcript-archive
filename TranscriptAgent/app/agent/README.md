@@ -84,7 +84,7 @@ If installation was successful, a virtual environment is already created with de
 Activate the environment with `source .venv/bin/activate` on macOS/Linux, `.venv\Scripts\activate.bat` in Windows
 Command Prompt, or `.\.venv\Scripts\activate.ps1` in Windows PowerShell.
 
-`agentcore dev --agent agent` will start a local server on 0.0.0.0:8080. (The project has a second runtime, the
+`agentcore dev --runtime agent` will start a local server on 0.0.0.0:8080. (The project has a second runtime, the
 chatbot, so `--agent` says which one to run.)
 
 # Deployment

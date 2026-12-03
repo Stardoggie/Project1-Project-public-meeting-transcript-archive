@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Meeting Transcript Archive{% endblock %}</title>
 <style>
-  /* The chatbot page's theme (chat/templates/chat/index.html), which the Vue frontend uses too */
+  /* The site's theme, the same as the Vue frontend's (frontend/src/assets/main.css) */
   :root {
     --bg: #f5f3ee; --panel: #ffffff; --text: #1c2230; --muted: #5f6878; --border: #e1ddd3;
     --mast: #1d2a44; --mast-text: #f4f1ea; --mast-muted: #b9c1d3; --gold: #c9a24a;
@@ -88,7 +88,7 @@
       </span>
     </a>
     <nav>
-      <a href="{% url 'chat' %}">Ask the archive</a>
+      <a href="/chat">Ask the archive</a>
       {% if user.is_authenticated %}
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
       {% elif request.resolver_match.url_name != "login" %}

@@ -5,7 +5,7 @@ The archive's website, a Django project with three parts:
 | Who | Where | What they can do |
 | --- | --- | --- |
 | Clerks (staff accounts) | `/admin/` | Add, edit and delete governing bodies and meetings; upload a meeting's recording and start or check its transcription; make viewer accounts |
-| Viewers (accounts clerks make) | `/chat/` | Ask the read-only chatbot (`app/chatbot`) about the archive |
+| Viewers (accounts clerks make) | `/chat` (the Vue frontend, `TranscriptAgent/frontend`) | Ask the read-only chatbot (`app/chatbot`) about the archive. The page talks to Django's `/api/chat/ask` and `/api/chat/recent` |
 | Anyone, no sign-in | `/api/v1/` | Read the archive as JSON. No agent is involved, so it costs no Bedrock tokens |
 
 There's no public sign-up: clerks make viewer accounts in the admin, under Users. A clerk can only make and change
@@ -41,8 +41,8 @@ The quick way, in this folder:
 It starts the local docker Postgres, brings the archive's tables, Django's tables and the Clerks and Viewers groups up to
 date, starts the chatbot on port 8090 (its output goes to `chatbot.log`), runs the website on port 8000 and starts the
 Vue frontend (`../frontend`) on port 5173 (its output goes to `frontend.log`), installing its packages the first time.
-Open **http://127.0.0.1:5173**: the frontend passes `/chat/`, `/admin/`, `/accounts/` and `/api/` on to the website,
-and signing in only works through it. It always uses the local database, never RDS or its secret. Ctrl+C stops the
+Open **http://127.0.0.1:5173**: the chat page (`/chat`) is the frontend's, which passes `/admin/`, `/accounts/` and
+`/api/` (the chatbot's `/api/chat/` included) on to the website, and the chat page and signing in only work through it. It always uses the local database, never RDS or its secret. Ctrl+C stops the
 website, the frontend and the chatbot together. It needs Node.js 22.18+ or 24.12+ for the frontend, and stops with
 the end of `frontend.log` if the frontend doesn't start. If something is already on
 8090 it uses that chatbot; other ports: `FRONTEND_PORT=5273 WEBSITE_PORT=8100 CHATBOT_PORT=8190 ./run-local.sh`.
@@ -62,7 +62,7 @@ DJANGO_DEBUG=1 uv run python manage.py createsuperuser
 DJANGO_DEBUG=1 uv run python manage.py runserver
 ```
 Then open http://127.0.0.1:8000. For the chatbot page, also start the chatbot in `TranscriptAgent/` with
-`agentcore dev --agent chatbot --port 8090`. `DJANGO_DEBUG=1` is for local work only: it uses a throwaway secret key,
+`agentcore dev --runtime chatbot --port 8090`. `DJANGO_DEBUG=1` is for local work only: it uses a throwaway secret key,
 so sign-ins last until the server restarts.
 
 After changing the archive's code, run `uv sync --reinstall-package public-meeting-transcript-archive` here, since the
