@@ -43,7 +43,8 @@ date, starts the chatbot on port 8090 (its output goes to `chatbot.log`), runs t
 Vue frontend (`../frontend`) on port 5173 (its output goes to `frontend.log`), installing its packages the first time.
 Open **http://127.0.0.1:5173**: the frontend passes `/chat/`, `/admin/`, `/accounts/` and `/api/` on to the website,
 and signing in only works through it. It always uses the local database, never RDS or its secret. Ctrl+C stops the
-website, the frontend and the chatbot together. It needs Node.js 20.12+ for the frontend. If something is already on
+website, the frontend and the chatbot together. It needs Node.js 22.18+ or 24.12+ for the frontend, and stops with
+the end of `frontend.log` if the frontend doesn't start. If something is already on
 8090 it uses that chatbot; other ports: `FRONTEND_PORT=5273 WEBSITE_PORT=8100 CHATBOT_PORT=8190 ./run-local.sh`.
 
 Make your own sign-in once (it asks for a password):

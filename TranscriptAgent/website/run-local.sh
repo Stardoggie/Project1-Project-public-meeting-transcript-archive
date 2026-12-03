@@ -49,7 +49,15 @@ if port_in_use "$FRONTEND_PORT"; then
     exit 1
 fi
 if ! command -v npm >/dev/null; then
-    echo "npm isn't installed; the frontend needs Node.js 20.12+ (https://nodejs.org)."
+    echo "npm isn't installed; the frontend needs Node.js 22.18+ or 24.12+ (https://nodejs.org)."
+    exit 1
+fi
+# The frontend's package.json engines: ^22.18.0 || >=24.12.0 (older versions only warn during npm ci, then Vite fails)
+if ! node -e '
+    const [major, minor] = process.versions.node.split(".").map(Number);
+    process.exit((major === 22 && minor >= 18) || (major === 24 && minor >= 12) || major > 24 ? 0 : 1);
+'; then
+    echo "Node.js $(node --version) is too old for the frontend; it needs 22.18+ or 24.12+ (https://nodejs.org)."
     exit 1
 fi
 echo "Starting the local Postgres"
@@ -77,6 +85,21 @@ fi
 echo "Starting the frontend on port $FRONTEND_PORT (its output goes to frontend.log)"
 setsid bash -c "cd '$FRONTEND_DIR' && DJANGO_URL='http://127.0.0.1:$WEBSITE_PORT' exec npx vite --host 127.0.0.1 --port $FRONTEND_PORT --strictPort" > "$FRONTEND_LOG" 2>&1 &
 FRONTEND_GROUP=$!
+# Wait for Vite to come up, so a failed start is reported here instead of only in frontend.log
+for _ in $(seq 1 30); do
+    if port_in_use "$FRONTEND_PORT"; then
+        break
+    fi
+    if ! kill -0 "$FRONTEND_GROUP" 2>/dev/null; then
+        break
+    fi
+    sleep 0.5
+done
+if ! port_in_use "$FRONTEND_PORT"; then
+    echo "The frontend didn't start. The end of frontend.log:"
+    tail -n 20 "$FRONTEND_LOG"
+    exit 1
+fi
 echo "Open http://127.0.0.1:$FRONTEND_PORT   (chatbot at /chat/, admin at /admin/, API at /api/v1/)"
 echo "The website itself is on http://127.0.0.1:$WEBSITE_PORT; signing in only works through the frontend's address."
 uv run python manage.py runserver "127.0.0.1:$WEBSITE_PORT"
