@@ -7,7 +7,9 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 // Sends a request on to Django. changeOrigin: false keeps the browser's Host (localhost:5173): Django's CSRF check
 // refuses a POST whose Origin (localhost:5173) doesn't match the Host it sees. A plain string target would turn
 // changeOrigin on and send Host: 127.0.0.1:8000, so every sign-in and chatbot question would be refused.
-const toDjango = () => ({ target: 'http://127.0.0.1:8000', changeOrigin: false })
+// DJANGO_URL is set by website/run-local.sh when the website runs on another port.
+const DJANGO_URL = process.env.DJANGO_URL || 'http://127.0.0.1:8000'
+const toDjango = () => ({ target: DJANGO_URL, changeOrigin: false })
 
 // https://vite.dev/config/
 export default defineConfig({

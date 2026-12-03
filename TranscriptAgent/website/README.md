@@ -39,10 +39,12 @@ The quick way, in this folder:
 ./run-local.sh
 ```
 It starts the local docker Postgres, brings the archive's tables, Django's tables and the Clerks and Viewers groups up to
-date, starts the chatbot on port 8090 (its output goes to `chatbot.log`) and runs the website on
-http://127.0.0.1:8000. It always uses the local database, never RDS or its secret. Ctrl+C stops the website and the
-chatbot together. If something is already on 8090 it uses that chatbot; other ports:
-`WEBSITE_PORT=8100 CHATBOT_PORT=8190 ./run-local.sh`.
+date, starts the chatbot on port 8090 (its output goes to `chatbot.log`), runs the website on port 8000 and starts the
+Vue frontend (`../frontend`) on port 5173 (its output goes to `frontend.log`), installing its packages the first time.
+Open **http://127.0.0.1:5173**: the frontend passes `/chat/`, `/admin/`, `/accounts/` and `/api/` on to the website,
+and signing in only works through it. It always uses the local database, never RDS or its secret. Ctrl+C stops the
+website, the frontend and the chatbot together. It needs Node.js 20.12+ for the frontend. If something is already on
+8090 it uses that chatbot; other ports: `FRONTEND_PORT=5273 WEBSITE_PORT=8100 CHATBOT_PORT=8190 ./run-local.sh`.
 
 Make your own sign-in once (it asks for a password):
 ```
