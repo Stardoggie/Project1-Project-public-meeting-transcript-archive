@@ -17,7 +17,7 @@ chatbot page for viewers, and a read-only REST API that anyone can use without s
 
 ## Install
 ### Requirements
-- Python 3.11+ (the deployed runtime uses 3.14), [uv](https://docs.astral.sh/uv/), Node.js 20.12+, the AgentCore CLI (`npm install -g @aws/agentcore`)
+- Python 3.11+ (the deployed runtime uses 3.14), [uv](https://docs.astral.sh/uv/), Node.js 22.18+ or 24.12+ (the Vue frontend needs it; the AgentCore CLI alone needs 20.12+), the AgentCore CLI (`npm install -g @aws/agentcore`)
 - AWS credentials (an AWS CLI profile) with the permissions in `iam/policy.json`, and Bedrock access to `us.anthropic.claude-sonnet-5-5`.
   `iam/policy.json` is a copy of the `meeting-transcript-archive` IAM policy, which the deployed runtime uses too.
 - PostgreSQL 16+. The dev database is an RDS instance (`lg-transcription-db`) whose host, user and password are in the
