@@ -131,7 +131,7 @@ USE_TZ = True
 STATIC_URL = "/static/"
 # The deploy collects the admin's CSS and scripts straight into the Lambda's bundle
 STATIC_ROOT = Path(os.environ.get("DJANGO_STATIC_ROOT", BASE_DIR / "staticfiles"))
-# The chatbot: the deployed runtime when CHATBOT_RUNTIME_ARN is set, otherwise `agentcore dev --runtime chatbot --port 8090`
+# The chatbot: the deployed runtime when CHATBOT_RUNTIME_ARN is set, otherwise `agentcore dev --agent chatbot --port 8090`
 CHATBOT_RUNTIME_ARN = os.environ.get("CHATBOT_RUNTIME_ARN", "")
 CHATBOT_URL = os.environ.get("CHATBOT_URL", "http://127.0.0.1:8090/invocations")
 LOGGING = {

@@ -1,5 +1,5 @@
 """Talks to the read-only chatbot: the deployed runtime through boto3 (signed with the website's AWS role), or a local
-`agentcore dev --runtime chatbot --port 8090` over plain HTTP. Replaces web/server.py's Chatbot and the old Node API."""
+`agentcore dev --agent chatbot --port 8090` over plain HTTP. Replaces web/server.py's Chatbot and the old Node API."""
 import json
 import logging
 import urllib.error
@@ -65,7 +65,7 @@ def events(session_id: str, payload: dict) -> tuple[list[dict], list[str]]:
     except urllib.error.HTTPError as e:
         return [], [f"The chatbot returned an error: HTTP {e.code} {e.reason}."]
     except (urllib.error.URLError, OSError) as e:
-        return [], [f"Can't reach the chatbot ({e}). Start it with `agentcore dev --runtime chatbot --port 8090` in "
+        return [], [f"Can't reach the chatbot ({e}). Start it with `agentcore dev --agent chatbot --port 8090` in "
                     "TranscriptAgent/."]
     except Exception:
         # botocore errors (access denied, throttling); the details stay in the log

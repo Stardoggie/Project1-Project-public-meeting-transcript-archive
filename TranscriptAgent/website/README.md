@@ -62,7 +62,7 @@ DJANGO_DEBUG=1 uv run python manage.py createsuperuser
 DJANGO_DEBUG=1 uv run python manage.py runserver
 ```
 Then open http://127.0.0.1:8000. For the chatbot page, also start the chatbot in `TranscriptAgent/` with
-`agentcore dev --runtime chatbot --port 8090`. `DJANGO_DEBUG=1` is for local work only: it uses a throwaway secret key,
+`agentcore dev --agent chatbot --port 8090`. `DJANGO_DEBUG=1` is for local work only: it uses a throwaway secret key,
 so sign-ins last until the server restarts.
 
 After changing the archive's code, run `uv sync --reinstall-package public-meeting-transcript-archive` here, since the
