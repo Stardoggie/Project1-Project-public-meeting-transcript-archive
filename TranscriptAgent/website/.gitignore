@@ -3,6 +3,6 @@ __pycache__/
 .pytest_cache/
 # made by `manage.py collectstatic`; the deploy collects them into the Lambda's bundle instead
 staticfiles/
-# the chatbot's and the frontend's output while run-local.sh runs
+# the chatbot's and the frontend's output while run-local.sh or run-local.ps1 runs
 chatbot.log
 frontend.log

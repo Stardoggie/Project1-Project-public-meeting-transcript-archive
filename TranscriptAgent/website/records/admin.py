@@ -47,6 +47,10 @@ class ReadOnlyInline(admin.TabularInline):
     extra = 0
     can_delete = False
 
+    class Media:
+        # Hides the name Django prints above each row, which the row's first column already shows
+        css = {"all": ["records/readonly-inline.css"]}
+
     def has_add_permission(self, request, meeting=None):
         return False
 

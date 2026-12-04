@@ -47,6 +47,10 @@ website, the frontend and the chatbot together. It needs Node.js 22.18+ or 24.12
 the end of `frontend.log` if the frontend doesn't start. If something is already on
 8090 it uses that chatbot; other ports: `FRONTEND_PORT=5273 WEBSITE_PORT=8100 CHATBOT_PORT=8190 ./run-local.sh`.
 
+On Windows, `.\run-local.ps1` in PowerShell does the same. Other ports:
+`.\run-local.ps1 -FrontendPort 5273 -WebsitePort 8100 -ChatbotPort 8190`; `-NoFrontend` starts only the website and
+the chatbot. If PowerShell won't run scripts: `powershell -ExecutionPolicy Bypass -File .\run-local.ps1`.
+
 Make your own sign-in once (it asks for a password):
 ```
 DATABASE_URL=postgresql+psycopg://postgres:root@localhost:5432/transcript_archive DJANGO_DEBUG=1 uv run python manage.py createsuperuser

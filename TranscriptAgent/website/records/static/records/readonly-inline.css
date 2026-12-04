@@ -1,0 +1,9 @@
+/* Django's tabular inlines print each row's name in small type above the row, and leave room for it. The entity and
+   key phrase rows already show that name in their first column, so it only repeated it. */
+.inline-group .tabular tr.has_original td.original p {
+  display: none;
+}
+
+.inline-group .tabular tr.has_original td {
+  padding-top: 8px;
+}

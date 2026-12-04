@@ -9,7 +9,8 @@ TAB_ID = "web-0123456789abcdef0123456789abcdef"
 
 
 def test_visitors_are_sent_to_sign_in(client):
-    assert client.get("/").status_code == 200
+    # the home page is the Vue frontend's, not Django's
+    assert client.get("/").status_code == 404
     assert client.get("/admin/")["Location"].startswith("/admin/login/")
     # the Vue chat page sends them to its sign-in page when the chatbot's endpoints say no
     asked = client.post("/api/chat/ask", json.dumps({"prompt": "hi"}), content_type="application/json",
