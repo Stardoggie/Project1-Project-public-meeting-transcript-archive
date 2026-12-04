@@ -189,7 +189,8 @@ onMounted(() => {
         <p class="quiet">The recent meetings couldn't be loaded: {{ recent.errors.join(' ') }}</p>
         <button type="button" @click="loadRecent">Try again</button>
       </div>
-      <p v-else class="quiet">No meetings in the archive yet.</p>
+      <!-- Meetings dated in the future aren't listed: they haven't taken place yet -->
+      <p v-else class="quiet">No meetings have taken place yet.</p>
     </aside>
   </div>
 </template>
