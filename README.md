@@ -94,8 +94,8 @@ and open http://127.0.0.1:8000.
 `agentcore/aws-targets.json`): `agent` for clerks and `chatbot` for the website's viewers. Their settings are in
 `TranscriptAgent/agentcore/agentcore.json` (see the agent README), and they use the existing `TranscriptionDBSecret`
 secret, `lg-transcription-db` database and `lg-transcription-bucket` bucket. The CDK stack
-(`TranscriptAgent/agentcore/cdk/lib/cdk-stack.ts`) only adds the website: Django in a Lambda behind CloudFront, using
-the same database, bucket and `meeting-transcript-archive` policy. Its address is the stack's `SiteUrl` output. It needs
+(`TranscriptAgent/agentcore/cdk/lib/cdk-stack.ts`) only adds the website: the Vue frontend in its own S3 bucket and
+Django in a Lambda, behind one CloudFront address, using the same database, bucket and `meeting-transcript-archive` policy. Its address is the stack's `SiteUrl` output. It needs
 its own secret, `TranscriptArchiveWebSecret`, made before the first deploy, and a CORS rule on the bucket afterwards
 (see `TranscriptAgent/website/README.md`).
 

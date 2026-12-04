@@ -70,8 +70,10 @@ website holds its own copy of the archive.
 
 ## Deployed
 `agentcore deploy` in `TranscriptAgent/` builds the site into a Python Lambda (with the AWS Lambda Web Adapter running
-gunicorn, so long chatbot answers stream) behind CloudFront. The stack's `SiteUrl` output is its address. The deploy
-builds the Lambda's code on your machine with uv, so no Docker is needed.
+gunicorn, so long chatbot answers stream) and the Vue frontend into a private S3 bucket, both behind one CloudFront
+address: the stack's `SiteUrl` output. CloudFront sends `/admin/`, `/accounts/`, `/api/` and `/static/` to Django and
+everything else (the home page, `/signin`, `/chat`) to the frontend, as Vite does locally. The deploy builds both on
+your machine, the Lambda's code with uv and the frontend with Vite (Node.js 22.18+ or 24.12+), so no Docker is needed.
 
 Before the first deploy, make the website's own secret in Secrets Manager. The name must be exactly
 `TranscriptArchiveWebSecret`, and it holds two random values:

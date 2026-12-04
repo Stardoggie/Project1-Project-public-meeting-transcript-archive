@@ -29,7 +29,8 @@ const WEB_SECRET_VERSION = '';
  * and IAM policies, and the Memory) is created by the AgentCoreApplication construct. The runtimes use the existing
  * database, secret and S3 bucket named there.
  *
- * The only thing added here is the website (see web-frontend.ts): Django in a Lambda behind CloudFront.
+ * The only thing added here is the website (see web-frontend.ts): the Vue frontend in S3 and Django in a Lambda,
+ * behind one CloudFront address.
  */
 export class AgentCoreStack extends Stack {
   public readonly application: AgentCoreApplication;
@@ -43,6 +44,7 @@ export class AgentCoreStack extends Stack {
     const web = new WebFrontend(this, 'Web', {
       chatbotRuntimeArn: chatbot.runtimeArn,
       websiteDir: path.join(props.application.projectRoot, 'website'),
+      frontendDir: path.join(props.application.projectRoot, 'frontend'),
       archiveDir: path.join(props.application.projectRoot, '..', 'public_meeting_transcript_archive'),
       databaseSecretName: DATABASE_SECRET_NAME,
       meetingBucketName: MEETING_BUCKET_NAME,

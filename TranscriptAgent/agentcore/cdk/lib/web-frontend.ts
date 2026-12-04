@@ -1,10 +1,12 @@
-import { AssetHashType, CfnOutput, Duration, SecretValue, Stack } from 'aws-cdk-lib';
+import { AssetHashType, CfnOutput, DockerImage, Duration, RemovalPolicy, SecretValue, Stack } from 'aws-cdk-lib';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as s3 from 'aws-cdk-lib/aws-s3';
+import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
-import { execFileSync } from 'child_process';
+import { execFileSync, execSync } from 'child_process';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -15,6 +17,8 @@ export interface WebFrontendProps {
   readonly chatbotRuntimeArn: string;
   /** The Django project (TranscriptAgent/website). */
   readonly websiteDir: string;
+  /** The Vue frontend (TranscriptAgent/frontend): the home page, signing in and the chat page. */
+  readonly frontendDir: string;
   /** The archive library (public_meeting_transcript_archive), bundled with the site. */
   readonly archiveDir: string;
   /** The existing database secret's name, the same one the runtimes use. */
@@ -32,8 +36,9 @@ export interface WebFrontendProps {
 /** AWS Lambda Web Adapter: runs gunicorn inside Lambda and streams its responses. https://github.com/aws/aws-lambda-web-adapter */
 const WEB_ADAPTER_LAYER = 'arn:aws:lambda:us-east-1:753240598075:layer:LambdaAdapterLayerX86:30';
 const GUNICORN_PORT = '8000';
-/** What the bundle needs from each folder (no virtualenvs, caches, tests or local static files). */
-const SKIPPED = ['.venv', '__pycache__', '.pytest_cache', 'tests', 'staticfiles', '.env'];
+/** What the bundles need from each folder (no virtualenvs, packages, caches, tests or local build output). */
+const SKIPPED = ['.venv', '__pycache__', '.pytest_cache', 'tests', 'staticfiles', '.env', 'node_modules', 'dist',
+  '.eslintcache', 'chatbot.log', 'frontend.log'];
 
 /** A hash of every file the bundle is made from, so a change in the website or the archive redeploys the Lambda. */
 function hashTree(roots: string[]): string {
@@ -98,11 +103,27 @@ function bundleWebsite(websiteDir: string, archiveDir: string, outputDir: string
   return true;
 }
 
+/** Builds the Vue frontend with Vite on this machine, straight into the asset's folder. */
+function bundleFrontend(frontendDir: string, outputDir: string): boolean {
+  if (!fs.existsSync(path.join(frontendDir, 'node_modules'))) {
+    // Through a shell, since npm is npm.cmd on Windows
+    execSync('npm ci --no-audit --no-fund', { cwd: frontendDir, stdio: 'inherit' });
+  }
+  // Vite itself, run by this same Node, so the output folder's path needs no quoting
+  execFileSync(process.execPath, [path.join(frontendDir, 'node_modules', 'vite', 'bin', 'vite.js'), 'build',
+    '--outDir', outputDir, '--emptyOutDir'], { cwd: frontendDir, stdio: 'inherit' });
+  return true;
+}
+
 /**
- * The website: Django (TranscriptAgent/website) in one Lambda, behind CloudFront.
- * - Clerks sign in to /admin/ to manage the archive, upload recordings and run transcriptions.
- * - Viewers (accounts the clerks make) ask the read-only chatbot through /api/chat/ (the Vue frontend's /chat page).
- * - Anyone can read the archive through /api/v1/, which never calls an agent.
+ * The website, one CloudFront address in front of two origins:
+ * - The Vue frontend (TranscriptAgent/frontend), built at deploy time into a private S3 bucket: the home page,
+ *   /signin and /chat. Any other path without a file extension gets its index.html, so its router handles it.
+ * - Django (TranscriptAgent/website) in one Lambda, for /admin/, /accounts/, /api/ and /static/:
+ *   - Clerks sign in to /admin/ to manage the archive, upload recordings and run transcriptions.
+ *   - Viewers (accounts the clerks make) ask the read-only chatbot through /api/chat/ from the /chat page.
+ *   - Anyone can read the archive through /api/v1/, which never calls an agent.
+ * Both are on one address, so Django's sign-in cookie and CSRF check work for the Vue pages too.
  *
  * The Lambda's function URL is public, because a URL behind origin access control needs every POST body signed by
  * the browser, which plain HTML forms can't do. CloudFront adds a secret X-Origin-Verify header instead (read from
@@ -180,19 +201,75 @@ export class WebFrontend extends Construct {
       responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
       functionAssociations: [{ function: forwardHost, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }],
     };
+    // Django's pages depend on who is signed in, so nothing is cached
+    const djangoPages = {
+      ...toDjango,
+      allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
+      cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+    };
+
+    // The Vue frontend's files, readable only by CloudFront (origin access control)
+    const frontendBucket = new s3.Bucket(this, 'FrontendBucket', {
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      encryption: s3.BucketEncryption.S3_MANAGED,
+      enforceSSL: true,
+      // Holds nothing but the built frontend, which every deploy puts back
+      removalPolicy: RemovalPolicy.DESTROY,
+      autoDeleteObjects: true,
+    });
+    // The Vue router's pages (/signin, /chat) aren't files, so any path without an extension gets index.html
+    const vueRoutes = new cloudfront.Function(this, 'VueRoutes', {
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+      code: cloudfront.FunctionCode.fromInline(
+        'function handler(event) {\n' +
+        '  var request = event.request;\n' +
+        '  var last = request.uri.split("/").pop();\n' +
+        '  if (last.indexOf(".") === -1) request.uri = "/index.html";\n' +
+        '  return request;\n' +
+        '}\n'),
+    });
+    const toVue = {
+      origin: origins.S3BucketOrigin.withOriginAccessControl(frontendBucket),
+      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+      responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+    };
+
     this.distribution = new cloudfront.Distribution(this, 'Distribution', {
       comment: 'Meeting Transcript Archive',
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
+      // index.html changes with every deploy, so it isn't cached
       defaultBehavior: {
-        ...toDjango,
-        allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-        // Pages depend on who is signed in, so nothing is cached
+        ...toVue,
         cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+        functionAssociations: [{ function: vueRoutes, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }],
       },
       additionalBehaviors: {
+        // Vite names its scripts and styles after their contents, so they can be cached for good
+        '/assets/*': { ...toVue, cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED },
+        '/api/*': djangoPages,
+        '/accounts/*': djangoPages,
+        // '/admin/*' doesn't match '/admin' itself, which Django redirects to /admin/
+        '/admin': djangoPages,
+        '/admin/*': djangoPages,
         // The admin's CSS and scripts never change between deploys
         '/static/*': { ...toDjango, cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED },
       },
+    });
+
+    new s3deploy.BucketDeployment(this, 'FrontendFiles', {
+      sources: [s3deploy.Source.asset(props.frontendDir, {
+        assetHashType: AssetHashType.CUSTOM,
+        assetHash: hashTree([props.frontendDir]),
+        bundling: {
+          image: DockerImage.fromRegistry('node:24'),
+          local: { tryBundle: (outputDir) => bundleFrontend(props.frontendDir, outputDir) },
+        },
+      })],
+      destinationBucket: frontendBucket,
+      // Clears CloudFront's copies, so the new frontend shows up right away
+      distribution: this.distribution,
+      distributionPaths: ['/*'],
+      memoryLimit: 512,
     });
 
     new CfnOutput(stack, 'SiteUrl', { value: `https://${this.distribution.distributionDomainName}` });
