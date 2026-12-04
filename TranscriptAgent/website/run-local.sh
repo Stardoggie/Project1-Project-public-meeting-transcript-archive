@@ -1,6 +1,7 @@
 #!/bin/bash
 # Starts everything for local testing in one go: the local Postgres, the database tables, the chatbot, the website and
-# the Vue frontend. Open the frontend's address; it passes the website's pages (/chat/, /admin/, /api/) on to Django.
+# the Vue frontend. Open the frontend's address: the chat page (/chat) is Vue's, and it passes /admin/, /accounts/ and
+# /api/ on to Django.
 # Ctrl+C stops the website, the frontend and the chatbot together.
 #
 #   ./run-local.sh                                                     frontend on 5173, website on 8000, chatbot on 8090
